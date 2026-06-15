@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TAIL.TRADE — Your Spot</title>
+<meta name="description" content="You're in. Your spot on the TAIL.TRADE whitelist is reserved — queue #973, a free starter position, and 3,500 NP waiting at launch." />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  /* ============================================================
+     spot.html — YOUR SPOT · page-specific styles only.
+     Chrome + shared atoms come from styles.css / app.js.
+     ============================================================ */
+
+  /* ── hero layout ── */
+  .spot-hero{ flex-direction:column; align-items:center; text-align:center; gap:0; }
+  .spot-hero .eyebrow{ margin-bottom:26px; }
+  .spot-hero h1{ font-size:clamp(46px,8vw,96px); }
+  .spot-hero h1 .in{ color:var(--lime); text-shadow:0 0 44px rgba(178,237,104,.35); }
+  .spot-sub{ margin-top:18px; color:var(--text-2); font-size:clamp(15px,1.6vw,19px); max-width:46ch; }
+
+  /* ── split-flap QUEUE NUMBER ── */
+  .queue{ margin-top:clamp(40px,6vw,64px); display:flex; flex-direction:column; align-items:center; gap:18px; }
+  .queue-label{ font-family:var(--mono); font-size:11px; letter-spacing:.34em; text-transform:uppercase; color:var(--muted); }
+  .flap-board{ display:flex; align-items:stretch; gap:clamp(6px,1.4vw,12px);
+    padding:clamp(14px,2.4vw,26px) clamp(16px,2.8vw,32px);
+    background:linear-gradient(180deg,#0d1116,#0a0d11);
+    border:1px solid var(--border); border-radius:var(--r-2xl);
+    box-shadow:0 40px 100px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04); }
+  .flap-hash{ display:flex; align-items:center; font-family:var(--mono); font-weight:700;
+    color:var(--lime); font-size:var(--flap-fs); line-height:1; text-shadow:0 0 24px rgba(178,237,104,.45);
+    padding-right:2px; }
+
+  /* one split-flap cell — mechanical leaf flip */
+  .cell{ --cw:clamp(40px,8vw,76px); --ch:calc(var(--cw)*1.42); --flap-fs:calc(var(--cw)*0.92);
+    position:relative; width:var(--cw); height:var(--ch); perspective:280px;
+    font-family:var(--mono); font-weight:700; font-size:var(--flap-fs); line-height:1; color:var(--text);
+    flex:0 0 auto; }
+  .flap-board{ --flap-fs:clamp(38px,7.4vw,70px); }
+  .cell .half{ position:absolute; left:0; width:100%; height:50%; overflow:hidden;
+    border:1px solid #060809; display:flex; justify-content:center; }
+  .cell .top{ top:0; border-radius:8px 8px 0 0; align-items:flex-start;
+    background:linear-gradient(180deg,#1c222a,#141920); }
+  .cell .bot{ bottom:0; border-radius:0 0 8px 8px; align-items:flex-end;
+    background:linear-gradient(180deg,#10151b,#0c1015); }
+  .cell .glyph{ height:var(--ch); display:flex; align-items:center; justify-content:center; width:100%; }
+  .cell::after{ content:''; position:absolute; left:0; right:0; top:calc(50% - 1px); height:2px;
+    background:rgba(0,0,0,.6); z-index:6; pointer-events:none; }
+  .cell .leaf{ position:absolute; left:0; width:100%; height:50%; overflow:hidden;
+    backface-visibility:hidden; transform-style:preserve-3d; z-index:5; border:1px solid #060809; }
+  .cell .leaf .glyph{ position:absolute; left:0; width:100%; }
+  .cell .leaf.upper{ top:0; transform-origin:bottom center; border-radius:8px 8px 0 0;
+    background:linear-gradient(180deg,#1c222a,#141920); }
+  .cell .leaf.upper .glyph{ top:0; }
+  .cell .leaf.lower{ bottom:0; transform-origin:top center; border-radius:0 0 8px 8px;
+    background:linear-gradient(180deg,#10151b,#0c1015); transform:rotateX(90deg); }
+  .cell .leaf.lower .glyph{ bottom:0; }
+  .cell .leaf.upper::before{ content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 70%); pointer-events:none; }
+
+  /* ── general layout helpers ── */
+  .spot-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(18px,2.4vw,28px); align-items:start; }
+  .col{ display:flex; flex-direction:column; gap:clamp(18px,2.4vw,28px); }
+  .sec-eyebrow{ display:inline-flex; align-items:center; gap:10px; font-family:var(--mono); font-size:11px;
+    letter-spacing:.22em; text-transform:uppercase; color:var(--text-2); margin-bottom:18px; }
+  .sec-eyebrow .ln{ width:24px; height:1px; background:var(--lime); }
+
+  /* ── starter position card ── */
+  .pos{ padding:24px 24px 22px; }
+  .pos-top{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .pos-id{ display:flex; align-items:center; gap:12px; }
+  .pos-badge{ width:42px; height:42px; border-radius:11px; display:grid; place-items:center;
+    background:rgba(178,237,104,.10); border:1px solid rgba(178,237,104,.30);
+    font-family:var(--mono); font-weight:700; font-size:14px; color:var(--lime); letter-spacing:.02em; }
+  .pos-team{ font-family:var(--mono); font-weight:700; font-size:18px; letter-spacing:.02em; }
+  .pos-meta{ font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--text-2); margin-top:3px; }
+  .pos-side{ font-family:var(--mono); font-weight:700; font-size:11px; letter-spacing:.14em;
+    color:var(--lime); border:1px solid rgba(178,237,104,.4); background:rgba(178,237,104,.07);
+    padding:6px 12px; border-radius:6px; }
+  .pos-spark{ margin-top:18px; height:78px; width:100%; position:relative; }
+  .pos-spark canvas{ width:100%; height:100%; }
+  .pos-readout{ margin-top:16px; display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .pos-mark{ display:flex; flex-direction:column; gap:5px; }
+  .pos-mark .lbl{ font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  .pos-mark .val{ font-family:var(--mono); font-weight:700; font-size:30px; line-height:1; color:var(--text); font-variant-numeric:tabular-nums; }
+  .pos-pnl{ text-align:right; display:flex; flex-direction:column; gap:5px; }
+  .pos-pnl .lbl{ font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  .pos-pnl .val{ font-family:var(--mono); font-weight:700; font-size:26px; line-height:1; color:var(--lime);
+    font-variant-numeric:tabular-nums; text-shadow:0 0 20px rgba(178,237,104,.28); }
+  .pos-pnl .pct{ font-family:var(--mono); font-size:12px; color:var(--lime); font-variant-numeric:tabular-nums; }
+  .pos-foot{ margin-top:18px; padding-top:16px; border-top:1px solid var(--border);
+    display:flex; align-items:center; gap:9px; font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--text-2); }
+  .pos-foot .dot{ width:6px; height:6px; border-radius:50%; background:var(--lime); box-shadow:0 0 8px var(--lime); animation:pulse 2s ease-in-out infinite; }
+
+  /* ── starter NP card ── */
+  .np{ padding:26px 24px; display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
+  .np-label{ font-family:var(--mono); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--text-2); }
+  .np-num{ font-family:var(--mono); font-weight:700; font-size:clamp(48px,7vw,72px); line-height:1; color:var(--lime);
+    font-variant-numeric:tabular-nums; text-shadow:0 0 32px rgba(178,237,104,.3); }
+  .np-sub{ font-size:13px; color:var(--text-2); line-height:1.55; max-width:34ch; }
+  .np-chip{ margin-top:4px; font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--text-2);
+    border:1px solid var(--border); border-radius:999px; padding:5px 11px; }
+
+  /* ── benefits ── */
+  .benefits{ display:flex; flex-direction:column; }
+  .benefit{ display:flex; align-items:flex-start; gap:16px; padding:18px 4px; border-top:1px solid var(--border); }
+  .benefit:first-child{ border-top:none; }
+  .benefit .arr{ flex:0 0 auto; font-family:var(--mono); font-weight:700; color:var(--lime); font-size:16px; line-height:1.4;
+    width:24px; text-align:center; transition:transform .25s var(--ease-spring); }
+  .benefit:hover .arr{ transform:translateX(4px); }
+  .benefit .bd{ display:flex; flex-direction:column; gap:3px; }
+  .benefit .bt{ font-family:var(--mono); font-weight:700; font-size:14px; letter-spacing:.02em; text-transform:uppercase; }
+  .benefit .bdsc{ font-size:13px; color:var(--text-2); line-height:1.5; }
+
+  /* ── leaderboard ── */
+  .lb{ padding:8px 8px 10px; overflow:hidden; }
+  .lb-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px 12px; }
+  .lb-title{ font-family:var(--mono); font-weight:700; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+  .lb-live{ display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--lime); }
+  .lb-live .dot{ width:6px; height:6px; border-radius:50%; background:var(--lime); box-shadow:0 0 8px var(--lime); animation:pulse 2s ease-in-out infinite; }
+  table.lb-table{ width:100%; border-collapse:collapse; }
+  .lb-table th{ font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+    font-weight:400; text-align:left; padding:8px 16px; border-bottom:1px solid var(--border); }
+  .lb-table th.r,.lb-table td.r{ text-align:right; }
+  .lb-table td{ font-family:var(--mono); font-size:14px; padding:13px 16px; border-bottom:1px solid rgba(42,48,56,.45);
+    color:var(--text); font-variant-numeric:tabular-nums; }
+  .lb-table tr:last-child td{ border-bottom:none; }
+  .lb-rank{ color:var(--text-2); width:54px; }
+  .lb-trader{ display:flex; align-items:center; gap:10px; }
+  .lb-av{ width:24px; height:24px; border-radius:7px; background:var(--bg-3); border:1px solid var(--border);
+    display:grid; place-items:center; font-size:10px; color:var(--text-2); }
+  .lb-np{ color:var(--lime); }
+  .lb-table tr.you td{ background:rgba(178,237,104,.07); color:var(--lime); }
+  .lb-table tr.you td:first-child{ box-shadow:inset 3px 0 0 var(--lime); }
+  .lb-table tr.you .lb-rank,.lb-table tr.you .lb-np{ color:var(--lime); }
+  .lb-table tr.you .lb-av{ background:rgba(178,237,104,.12); border-color:rgba(178,237,104,.4); color:var(--lime); }
+  .you-tag{ font-size:9px; letter-spacing:.12em; border:1px solid rgba(178,237,104,.5); border-radius:4px; padding:2px 6px; color:var(--lime); }
+
+  /* ── CTA ── */
+  .spot-cta{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:22px; }
+  .spot-cta h2{ max-width:18ch; }
+  .spot-cta .lead{ max-width:50ch; text-align:center; }
+  .cta-btns{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+
+  /* ── responsive ── */
+  @media (max-width:900px){
+    .spot-grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width:560px){
+    .flap-board{ gap:5px; padding:12px 14px; }
+    .pos-readout{ gap:12px; }
+    .lb-table th:nth-child(2),.lb-table td:nth-child(2){ padding-left:10px; }
+  }
+
+  /* reduced-motion: shared sheet already neutralizes .reveal + animations.
+     Make sure flap leaves rest flat and nothing is mid-flip. */
+  @media (prefers-reduced-motion:reduce){
+    .cell .leaf.upper{ transform:rotateX(0deg)!important; }
+    .cell .leaf.lower{ transform:rotateX(90deg)!important; }
+  }
+</style>
+</head>
+<body data-page="spot">
+  <main class="page">
+
+    <!-- ===================== HERO ===================== -->
+    <section class="hero spot-hero">
+      <div class="wrap" style="display:flex;flex-direction:column;align-items:center;">
+        <span class="eyebrow"><span class="dot"></span>System Status: Revolution</span>
+        <h1>YOU'RE <span class="in">IN.</span></h1>
+        <p class="spot-sub">Your spot is reserved. The board has your number — settle in, your starter position is already live.</p>
+
+        <div class="queue">
+          <span class="queue-label">Your Queue Number</span>
+          <div class="flap-board" id="queueBoard" aria-label="Queue number 973">
+            <span class="flap-hash">#</span>
+            <!-- split-flap cells injected -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap"><div class="divider"></div></div>
+
+    <!-- ===================== POSITION + NP ===================== -->
+    <section class="section">
+      <div class="wrap">
+        <div class="spot-grid">
+
+          <!-- left: starter position -->
+          <div class="col">
+            <div class="reveal">
+              <div class="sec-eyebrow"><span class="ln"></span>Free Starter Position</div>
+              <div class="glass pos">
+                <div class="pos-top">
+                  <div class="pos-id">
+                    <div class="pos-badge">ARS</div>
+                    <div>
+                      <div class="pos-team">ARSENAL</div>
+                      <div class="pos-meta">ENTRY $2.65 · SIZE $100 · 1.00×</div>
+                    </div>
+                  </div>
+                  <span class="pos-side">▲ LONG</span>
+                </div>
+
+                <div class="pos-spark"><canvas id="posSpark"></canvas></div>
+
+                <div class="pos-readout">
+                  <div class="pos-mark">
+                    <span class="lbl">Mark Price</span>
+                    <span class="val mono"><span id="markPrice">$2.65</span></span>
+                  </div>
+                  <div class="pos-pnl">
+                    <span class="lbl">Unrealized PnL</span>
+                    <span class="val" id="pnlVal">+$0.00</span>
+                    <span class="pct" id="pnlPct">+0.00%</span>
+                  </div>
+                </div>
+
+                <div class="pos-foot"><span class="dot"></span>Position opens with the app at launch · settles to your wallet</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- right: starter NP -->
+          <div class="col">
+            <div class="reveal" style="--d:.1s">
+              <div class="sec-eyebrow"><span class="ln"></span>Welcome Bonus</div>
+              <div class="glass np">
+                <span class="np-label">Starter NP</span>
+                <span class="np-num tnum" id="npNum">0</span>
+                <p class="np-sub">Notional Points credited to your account the moment trading goes live. Trade them, climb the board, earn your share.</p>
+                <span class="np-chip">CREDITED AT LAUNCH</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== BENEFITS ===================== -->
+    <section class="section" style="padding-top:0;">
+      <div class="wrap">
+        <div class="spot-grid">
+
+          <div class="col">
+            <div class="reveal">
+              <div class="sec-eyebrow"><span class="ln"></span>What You Unlock At Launch</div>
+              <div class="benefits">
+                <div class="benefit reveal" style="--d:.04s">
+                  <span class="arr">→</span>
+                  <div class="bd"><span class="bt">Early Access</span><span class="bdsc">Trade the protocol before public release — your wallet's whitelisted from block one.</span></div>
+                </div>
+                <div class="benefit reveal" style="--d:.1s">
+                  <span class="arr">→</span>
+                  <div class="bd"><span class="bt">Priority Queue</span><span class="bdsc">Skip the line. Position #973 settles ahead of the general waitlist at open.</span></div>
+                </div>
+                <div class="benefit reveal" style="--d:.16s">
+                  <span class="arr">→</span>
+                  <div class="bd"><span class="bt">Leaderboard Inclusion</span><span class="bdsc">Your NP counts from day one — start climbing the weekly ranks immediately.</span></div>
+                </div>
+                <div class="benefit reveal" style="--d:.22s">
+                  <span class="arr">→</span>
+                  <div class="bd"><span class="bt">Referral Rewards</span><span class="bdsc">Earn a 10% fee share on every trader you bring — compounding from launch.</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- right: mini leaderboard -->
+          <div class="col">
+            <div class="reveal" style="--d:.1s">
+              <div class="sec-eyebrow"><span class="ln"></span>Weekly Leaderboard</div>
+              <div class="glass lb">
+                <div class="lb-head">
+                  <span class="lb-title">Top Traders</span>
+                  <span class="lb-live"><span class="dot"></span>LIVE · WEEK 1</span>
+                </div>
+                <table class="lb-table">
+                  <thead>
+                    <tr><th>Rank</th><th>Trader</th><th class="r">Weekly NP</th></tr>
+                  </thead>
+                  <tbody id="lbBody"><!-- rows injected --></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap"><div class="divider"></div></div>
+
+    <!-- ===================== CTA ===================== -->
+    <section class="section">
+      <div class="wrap">
+        <div class="spot-cta reveal">
+          <h2>CLIMB THE BOARD.<br>BRING YOUR EDGE.</h2>
+          <p class="lead">Every trader you invite earns you 10% of their fees — and moves you up the ranks. The board rewards conviction. Prove yours.</p>
+          <div class="cta-btns">
+            <a class="btn btn-ghost btn-lg" href="invite.html">Invite friends to climb →</a>
+            <a class="btn btn-lime btn-lg" href="https://docs.tail.trade" target="_blank" rel="noopener">Launch App</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- scripts LAST, in this order (spot.html needs NO match-data.js) -->
+  <script src="app.js"></script>
+  <script>
+  /* ============================================================
+     spot.html — page script. app.js has run; window.Tail + DOM exist.
+     ============================================================ */
+  (function () {
+    const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    /* ────────────────────────────────────────────────────────
+       1) SPLIT-FLAP QUEUE NUMBER  →  #973
+       A real mechanical leaf flip per digit. Each cell rolls from
+       0 up through digits to its target, staggered so the board
+       clacks into place left→right. rAF-driven, self-contained.
+       ──────────────────────────────────────────────────────── */
+    (function queueFlap() {
+      const board = document.getElementById('queueBoard');
+      if (!board) return;
+      const TARGET = '973';
+      const FLIP_MS = 70;          // ms per single flap (clack cadence)
+      const ROW_STAGGER = 320;     // per-digit start offset
+
+      // build cells
+      const cells = TARGET.split('').map(() => {
+        const el = document.createElement('div');
+        el.className = 'cell';
+        el.innerHTML =
+          '<div class="half top"><div class="glyph gTop">0</div></div>' +
+          '<div class="half bot"><div class="glyph gBot">0</div></div>' +
+          '<div class="leaf upper"><div class="glyph gUp">0</div></div>' +
+          '<div class="leaf lower"><div class="glyph gLo">0</div></div>';
+        board.appendChild(el);
+        return {
+          el,
+          gTop: el.querySelector('.gTop'), gBot: el.querySelector('.gBot'),
+          gUp: el.querySelector('.gUp'), gLo: el.querySelector('.gLo'),
+          leafU: el.querySelector('.leaf.upper'), leafL: el.querySelector('.leaf.lower'),
+        };
+      });
+
+      const put = (n, d) => { n.textContent = String(d % 10); };
+      function paintStatic(c, d) {
+        put(c.gTop, d); put(c.gBot, d); put(c.gUp, d); put(c.gLo, d);
+        c.leafU.style.transform = 'rotateX(0deg)';
+        c.leafL.style.transform = 'rotateX(90deg)';
+        c.leafU.style.opacity = '1';
+      }
+
+      // reduced motion → just show the answer, no flips
+      if (RM) { cells.forEach((c, i) => paintStatic(c, +TARGET[i])); return; }
+
+      // each digit flips from 0 → target; the last digit takes extra full
+      // rotations so it reels longer (a satisfying mechanical settle).
+      const plan = cells.map((c, i) => {
+        const tgt = +TARGET[i];
+        const extra = (i === cells.length - 1) ? 10 : 0; // units reel a full extra cycle
+        return { c, tgt, steps: tgt + extra, delay: i * ROW_STAGGER };
+      });
+      cells.forEach((c) => paintStatic(c, 0));
+
+      const t0 = performance.now();
+      function frame(now) {
+        let done = true;
+        for (const p of plan) {
+          const e = now - t0 - p.delay;
+          if (e < 0) { done = false; continue; }
+          const total = p.steps * FLIP_MS;
+          if (e >= total) { paintStatic(p.c, p.tgt); continue; }
+          done = false;
+          const stepF = e / FLIP_MS;
+          const stepI = Math.floor(stepF);
+          const f = stepF - stepI;             // 0..1 within this flap
+          const fromD = stepI % 10;
+          const toD = (stepI + 1) % 10;
+          const c = p.c;
+          // static halves: top shows arriving glyph, bottom shows leaving glyph
+          put(c.gTop, toD); put(c.gBot, fromD);
+          if (f < 0.5) {
+            const pp = f / 0.5;
+            put(c.gUp, fromD);
+            c.leafU.style.transform = `rotateX(${(-90 * (pp * pp)).toFixed(2)}deg)`;
+            c.leafU.style.opacity = (1 - 0.3 * pp).toFixed(3);
+            c.leafL.style.transform = 'rotateX(90deg)';
+          } else {
+            const pp = (f - 0.5) / 0.5;
+            put(c.gUp, toD);
+            c.leafU.style.transform = 'rotateX(0deg)';
+            c.leafU.style.opacity = '1';
+            put(c.gLo, toD);
+            c.leafL.style.transform = `rotateX(${(90 - 90 * (1 - Math.pow(1 - pp, 3))).toFixed(2)}deg)`;
+          }
+        }
+        if (!done) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    /* ────────────────────────────────────────────────────────
+       2) STARTER POSITION — sparkline draw + live mark + lime PnL
+       Deterministic rAF: a seeded sine-walk keeps the mark price in
+       a believable band around entry $2.65, trending gently up so
+       PnL stays lime. The sparkline draws in, then scrolls live.
+       ──────────────────────────────────────────────────────── */
+    (function position() {
+      const cv = document.getElementById('posSpark');
+      const markEl = document.getElementById('markPrice');
+      const pnlEl = document.getElementById('pnlVal');
+      const pctEl = document.getElementById('pnlPct');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const ENTRY = 2.65, SIZE = 100;
+      const QTY = SIZE / ENTRY;                 // units of the perp
+
+      // deterministic price series (seeded) — gentle upward drift + noise
+      const N = 64;
+      let series = [];
+      function priceAt(i) {
+        // base drift from 2.61 → ~2.78 across the window, plus layered sines
+        const x = i / (N - 1);
+        const drift = 2.61 + 0.17 * x;
+        const wob = 0.018 * Math.sin(i * 0.55) + 0.011 * Math.sin(i * 0.21 + 1.3) + 0.006 * Math.sin(i * 1.1 + 0.6);
+        return drift + wob;
+      }
+      for (let i = 0; i < N; i++) series.push(priceAt(i));
+      let phase = N;                            // continues the series for live scroll
+
+      let W, H, dpr;
+      function size() {
+        const r = cv.getBoundingClientRect();
+        dpr = Math.min(devicePixelRatio || 1, 2);
+        W = r.width; H = r.height;
+        cv.width = Math.max(1, W * dpr); cv.height = Math.max(1, H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // drawProgress: 0..1 reveals the line left→right on load
+      function draw(drawProgress) {
+        if (!W || !H) return;
+        ctx.clearRect(0, 0, W, H);
+        const lo = Math.min.apply(null, series), hi = Math.max.apply(null, series);
+        const pad = 10;
+        const span = (hi - lo) || 1;
+        const xAt = (i) => (i / (N - 1)) * W;
+        const yAt = (v) => pad + (1 - (v - lo) / span) * (H - pad * 2);
+
+        const shown = Math.max(2, Math.floor(N * drawProgress));
+
+        // fill under the visible portion
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, 'rgba(178,237,104,.28)');
+        g.addColorStop(1, 'rgba(178,237,104,0)');
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        for (let i = 0; i < shown; i++) ctx.lineTo(xAt(i), yAt(series[i]));
+        ctx.lineTo(xAt(shown - 1), H);
+        ctx.closePath();
+        ctx.fillStyle = g; ctx.fill();
+
+        // baseline (entry) reference
+        ctx.beginPath();
+        const ey = yAt(ENTRY);
+        ctx.moveTo(0, ey); ctx.lineTo(W, ey);
+        ctx.strokeStyle = 'rgba(140,145,154,.25)';
+        ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
+
+        // line
+        ctx.beginPath();
+        for (let i = 0; i < shown; i++) (i ? ctx.lineTo(xAt(i), yAt(series[i])) : ctx.moveTo(xAt(0), yAt(series[0])));
+        ctx.strokeStyle = '#B2ED68'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+        ctx.shadowColor = '#B2ED68'; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
+
+        // head dot at the last visible point
+        const hx = xAt(shown - 1), hy = yAt(series[shown - 1]);
+        ctx.beginPath(); ctx.arc(hx, hy, 3.2, 0, 7);
+        ctx.fillStyle = '#fff'; ctx.shadowColor = '#B2ED68'; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0;
+      }
+
+      function setReadout(price) {
+        const pnl = (price - ENTRY) * QTY;
+        const pct = ((price - ENTRY) / ENTRY) * 100;
+        const sign = pnl >= 0 ? '+' : '−';
+        markEl.textContent = '$' + price.toFixed(2);
+        pnlEl.textContent = sign + '$' + Math.abs(pnl).toFixed(2);
+        pctEl.textContent = (pct >= 0 ? '+' : '−') + Math.abs(pct).toFixed(2) + '%';
+        const col = pnl >= 0 ? 'var(--lime)' : 'var(--crimson-l)';
+        const glow = pnl >= 0 ? '0 0 20px rgba(178,237,104,.28)' : 'none';
+        pnlEl.style.color = col; pnlEl.style.textShadow = glow; pctEl.style.color = col;
+      }
+
+      size();
+      addEventListener('resize', () => { size(); });
+
+      const last = () => series[series.length - 1];
+
+      if (RM) {
+        // static final state
+        draw(1); setReadout(last());
+        return;
+      }
+
+      // intro: draw the line in, then run a slow live scroll
+      let started = false, introT0 = 0, running = false, raf;
+      let acc = 0;
+
+      function nextPrice() {
+        // continue the deterministic series with a bounded sine-walk, gentle up-bias
+        const i = phase++;
+        const drift = 2.78 + 0.0009 * (i - N);          // very slow continued climb
+        const wob = 0.02 * Math.sin(i * 0.55) + 0.012 * Math.sin(i * 0.21 + 1.3) + 0.007 * Math.sin(i * 1.07 + 0.6);
+        return clamp(drift + wob, 2.55, 2.95);
+      }
+
+      function loop(now) {
+        if (!running) return;
+        raf = requestAnimationFrame(loop);
+        const introP = clamp((now - introT0) / 1100, 0, 1);
+        if (introP < 1) { draw(introP); setReadout(series[Math.max(0, Math.floor(N * introP)) - 1] || series[0]); return; }
+        // live scroll: advance roughly every ~700ms for a calm tick
+        acc++;
+        if (acc % 42 === 0) { series.push(nextPrice()); series.shift(); }
+        draw(1);
+        setReadout(last());
+      }
+
+      // start when the card scrolls into view
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => {
+          if (e.isIntersecting && !started) {
+            started = true; running = true; introT0 = performance.now();
+            raf = requestAnimationFrame(loop);
+          }
+        });
+      }, { threshold: 0.25 });
+      io.observe(cv);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!started) return;
+        running = !document.hidden;
+        if (running) raf = requestAnimationFrame(loop); else cancelAnimationFrame(raf);
+      });
+    })();
+
+    /* ────────────────────────────────────────────────────────
+       3) STARTER NP — Tail.countTo on reveal  →  3,500
+       ──────────────────────────────────────────────────────── */
+    (function np() {
+      const node = document.getElementById('npNum');
+      if (!node) return;
+      if (RM || !window.Tail) { node.textContent = '3,500'; return; }
+      let ran = false;
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => {
+          if (e.isIntersecting && !ran) {
+            ran = true;
+            Tail.countTo(node, 3500, { dur: 1600, dp: 0, commas: true });
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.4 });
+      io.observe(node);
+    })();
+
+    /* ────────────────────────────────────────────────────────
+       4) MINI LEADERBOARD — user row #973 · YOU highlighted
+       ──────────────────────────────────────────────────────── */
+    (function leaderboard() {
+      const body = document.getElementById('lbBody');
+      if (!body) return;
+      const rows = [
+        { rank: 1, name: 'oracle.sol', np: 18420 },
+        { rank: 2, name: 'gegenpress', np: 14905 },
+        { rank: 3, name: 'tifosi.eth', np: 12330 },
+        { rank: 4, name: 'longtheunderdog', np: 9870 },
+        { rank: 5, name: 'xG_maxi', np: 8240 },
+        { rank: 973, name: 'YOU', np: 3500, you: true },
+      ];
+      const initials = (s) => s.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase();
+      body.innerHTML = rows.map((r) => `
+        <tr class="${r.you ? 'you' : ''}">
+          <td class="lb-rank">#${r.rank}</td>
+          <td>
+            <span class="lb-trader">
+              <span class="lb-av">${r.you ? '★' : initials(r.name)}</span>
+              <span>${r.name}${r.you ? ' <span class="you-tag">YOU</span>' : ''}</span>
+            </span>
+          </td>
+          <td class="r lb-np">${r.np.toLocaleString('en-US')}</td>
+        </tr>`).join('');
+    })();
+
+    // re-scan for any reveals (all are static here, but keep the contract's pattern)
+    if (window.Tail && Tail.bindReveals) Tail.bindReveals();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TAIL.TRADE — Invite & Earn</title>
+<meta name="description" content="Your referral power. Earn 10% fee share on every trader you bring to TAIL.TRADE — the first perp for sports. Share your link, climb the leaderboard." />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  /* ============================================================
+     invite.html — page-specific styles (data-page="invite")
+     Reuses shared .wrap/.section/.glass/.btn/.reveal etc.
+     ============================================================ */
+
+  /* ── hero ── */
+  .inv-hero{ position:relative; }
+  .inv-hero .wrap{ display:flex; flex-direction:column; align-items:flex-start; gap:22px; }
+  .inv-h1{ margin:4px 0 2px; max-width:16ch; }
+  .inv-h1 .w{ display:inline-block; overflow:hidden; vertical-align:top; }
+  .inv-h1 .w > span{ display:inline-block; transform:translateY(108%); animation:hwordin .9s var(--ease-spring) forwards; }
+  @keyframes hwordin{ to{ transform:translateY(0); } }
+  .inv-sub{ max-width:46ch; }
+  .inv-share-row{ display:flex; gap:10px; flex-wrap:wrap; }
+
+  /* ── referral link card ── */
+  .ref-grid{ display:grid; grid-template-columns:1.5fr 1fr; gap:18px; align-items:stretch; }
+  .ref-card{ padding:clamp(20px,3vw,30px); display:flex; flex-direction:column; justify-content:center; gap:18px; position:relative; overflow:hidden; }
+  .ref-card::after{ content:''; position:absolute; inset:-1px; border-radius:inherit; pointer-events:none;
+    background:radial-gradient(420px 160px at 12% 0%, rgba(178,237,104,.10), transparent 70%); }
+  .ref-label{ font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--text-2); }
+  .ref-link-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; position:relative; z-index:1; }
+  .ref-link{ font-family:var(--mono); font-weight:700; font-size:clamp(18px,3.1vw,30px); letter-spacing:-.01em; color:var(--text);
+    background:linear-gradient(180deg,#fff,#cfd4da); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    white-space:nowrap; line-height:1.1; }
+  .ref-link .slash{ color:var(--lime); -webkit-text-fill-color:var(--lime); }
+  .ref-link .code{ position:relative; }
+
+  /* copy button with checkmark flash */
+  .copy-btn{ position:relative; min-width:118px; overflow:hidden; }
+  .copy-btn .lbl,.copy-btn .ok{ display:inline-flex; align-items:center; gap:8px; transition:transform .42s var(--ease-spring), opacity .3s ease; }
+  .copy-btn .ok{ position:absolute; inset:0; justify-content:center; transform:translateY(140%); opacity:0; }
+  .copy-btn.done .lbl{ transform:translateY(-140%); opacity:0; }
+  .copy-btn.done .ok{ transform:translateY(0); opacity:1; }
+  .copy-btn svg{ width:15px; height:15px; }
+  .copy-btn .ok svg path{ stroke-dasharray:22; stroke-dashoffset:22; }
+  .copy-btn.done .ok svg path{ animation:checkdraw .5s .08s var(--ease-spring) forwards; }
+  @keyframes checkdraw{ to{ stroke-dashoffset:0; } }
+
+  /* stat tiles */
+  .ref-stats{ display:grid; grid-template-rows:1fr 1fr; gap:18px; }
+  .stat-tile{ padding:clamp(18px,2.4vw,26px); display:flex; flex-direction:column; gap:6px; position:relative; overflow:hidden; }
+  .stat-tile .st-num{ font-family:var(--mono); font-weight:700; font-variant-numeric:tabular-nums; font-size:clamp(30px,4.4vw,44px); line-height:1; letter-spacing:-.02em; }
+  .stat-tile.is-earn .st-num{ color:var(--lime); text-shadow:0 0 26px rgba(178,237,104,.28); }
+  .stat-tile .st-cap{ font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-2); }
+  .stat-tile .st-foot{ font-size:12px; color:var(--muted); margin-top:2px; }
+  .stat-spark{ position:absolute; right:0; bottom:0; width:60%; height:46%; opacity:.5; }
+  .stat-spark path{ fill:none; stroke:var(--lime); stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray:1; stroke-dashoffset:1; }
+  .stat-tile.in .stat-spark path{ animation:sparkdraw 1.5s .25s var(--ease-spring) forwards; }
+  @keyframes sparkdraw{ to{ stroke-dashoffset:0; } }
+
+  /* ── how it works ── */
+  .steps{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .step{ padding:26px 24px 28px; position:relative; }
+  .step-ix{ font-family:var(--mono); font-weight:700; font-size:13px; color:var(--lime); letter-spacing:.1em; }
+  .step-ico{ width:46px; height:46px; border-radius:12px; display:grid; place-items:center; margin:16px 0 16px;
+    background:rgba(178,237,104,.08); border:1px solid rgba(178,237,104,.18); }
+  .step-ico svg{ width:23px; height:23px; stroke:var(--lime); fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .step h3{ font-family:var(--mono); font-weight:700; font-size:15px; text-transform:uppercase; letter-spacing:.01em; color:var(--text); margin-bottom:8px; }
+  .step p{ color:var(--text-2); font-size:13.5px; line-height:1.6; }
+  .step-arrow{ position:absolute; top:50%; right:-18px; transform:translateY(-50%); color:var(--bg-4); z-index:3; }
+  .step-arrow svg{ width:18px; height:18px; }
+  .step:last-child .step-arrow{ display:none; }
+
+  /* ── leaderboard ── */
+  .lb-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
+  .lb-wrap{ padding:8px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table.lb{ width:100%; border-collapse:collapse; min-width:480px; }
+  table.lb th{ text-align:left; font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); font-weight:700; padding:12px 16px; border-bottom:1px solid var(--border); }
+  table.lb th.num,table.lb td.num{ text-align:right; font-variant-numeric:tabular-nums; }
+  table.lb td{ padding:14px 16px; border-bottom:1px solid var(--border-2); font-size:14px; }
+  table.lb tr:last-child td{ border-bottom:none; }
+  table.lb td.rank{ font-family:var(--mono); color:var(--text-2); width:54px; }
+  table.lb td.who{ font-family:var(--mono); letter-spacing:.01em; }
+  table.lb td.num{ font-family:var(--mono); }
+  table.lb td.earn{ color:var(--lime); }
+  table.lb tr.me{ position:relative; }
+  table.lb tr.me td{ background:linear-gradient(90deg, rgba(178,237,104,.10), rgba(178,237,104,.03)); color:var(--text); }
+  table.lb tr.me td.rank{ color:var(--lime); }
+  table.lb tr.me td:first-child{ box-shadow:inset 3px 0 0 var(--lime); }
+  table.lb tr.me .youtag{ display:inline-flex; align-items:center; font-family:var(--mono); font-size:9.5px; letter-spacing:.1em;
+    color:#0A0C10; background:var(--lime); border-radius:4px; padding:2px 6px; margin-left:9px; vertical-align:middle; }
+  .lb-ranknum{ color:var(--lime); }
+
+  /* ── FAQ accordion ── */
+  .faq{ display:flex; flex-direction:column; gap:12px; max-width:840px; }
+  .qa{ border:1px solid var(--border); border-radius:var(--r-xl); background:var(--bg-2); overflow:hidden; transition:border-color .3s, background .3s; }
+  .qa.open{ border-color:rgba(178,237,104,.30); background:linear-gradient(180deg,rgba(26,31,38,.55),rgba(15,20,25,.4)); }
+  .qa-q{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:18px; text-align:left;
+    padding:19px 22px; font-family:var(--mono); font-weight:700; font-size:15px; letter-spacing:-.01em; color:var(--text); }
+  .qa.open .qa-q{ color:var(--lime); }
+  .qa-q .ic{ flex:0 0 auto; width:22px; height:22px; position:relative; }
+  .qa-q .ic::before,.qa-q .ic::after{ content:''; position:absolute; top:50%; left:50%; width:13px; height:2px; border-radius:2px;
+    background:var(--text-2); transform:translate(-50%,-50%); transition:transform .42s var(--ease-spring), background .3s; }
+  .qa-q .ic::after{ transform:translate(-50%,-50%) rotate(90deg); }
+  .qa.open .qa-q .ic::before{ background:var(--lime); }
+  .qa.open .qa-q .ic::after{ transform:translate(-50%,-50%) rotate(0deg); background:var(--lime); }
+  .qa-body{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .5s var(--ease-spring); }
+  .qa.open .qa-body{ grid-template-rows:1fr; }
+  .qa-body > div{ overflow:hidden; }
+  .qa-a{ padding:0 22px 22px; color:var(--text-2); font-size:14px; line-height:1.68; max-width:68ch; }
+  .qa-a b{ color:var(--text); font-weight:600; }
+  .qa-a .lime{ color:var(--lime); }
+
+  /* ── responsive ── */
+  @media (max-width:920px){
+    .ref-grid{ grid-template-columns:1fr; }
+    .ref-stats{ grid-template-rows:none; grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:760px){
+    .steps{ grid-template-columns:1fr; gap:14px; }
+    .step-arrow{ top:auto; bottom:-16px; right:50%; transform:translateX(50%) rotate(90deg); }
+  }
+  @media (max-width:520px){
+    .ref-stats{ grid-template-columns:1fr; }
+    .ref-link-row{ gap:12px; }
+    .copy-btn{ width:100%; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .inv-h1 .w > span{ animation:none; transform:none; }
+    .copy-btn .ok svg path{ stroke-dashoffset:0; }
+    .stat-tile .stat-spark path{ stroke-dashoffset:0; }
+    .qa-body{ transition:none; }
+  }
+</style>
+</head>
+<body data-page="invite">
+  <main class="page">
+
+    <!-- ════════════════ HERO ════════════════ -->
+    <section class="hero inv-hero">
+      <div class="wrap">
+        <span class="eyebrow reveal"><span class="dot"></span>Share to Earn · 10% Fee Share</span>
+        <h1 class="inv-h1" id="invH1" aria-label="Your referral power."></h1>
+        <p class="lead inv-sub reveal" style="--d:.5s">
+          Earn <span class="lime">10% on every trader you bring</span> — paid as a share of their trading
+          fees, for as long as they trade. Your link, your edge.
+        </p>
+        <div class="inv-share-row reveal" style="--d:.62s">
+          <button class="btn btn-lime" data-copy>Copy Referral Link</button>
+          <a class="btn btn-ghost" href="#how">How it works ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════ REFERRAL LINK + STATS ════════════════ -->
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="ref-grid">
+
+          <!-- link card -->
+          <div class="glass ref-card reveal">
+            <span class="ref-label">Your referral link</span>
+            <div class="ref-link-row">
+              <span class="ref-link"><span class="slash">tail.trade/r/</span><span class="code">3KLPVXQ</span></span>
+              <button class="btn btn-lime copy-btn" id="copyBtn" data-copy aria-label="Copy referral link">
+                <span class="lbl">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+                  Copy
+                </span>
+                <span class="ok" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5 11-11"/></svg>
+                  Copied
+                </span>
+              </button>
+            </div>
+            <span class="st-cap" style="color:var(--muted)">Drop it anywhere. Every signup that trades pays you.</span>
+          </div>
+
+          <!-- stat tiles -->
+          <div class="ref-stats">
+            <div class="glass stat-tile reveal" id="tileReferrals" style="--d:.08s">
+              <span class="st-num tnum" data-count="referrals">0</span>
+              <span class="st-cap">Referrals</span>
+              <span class="st-foot">Traders you've brought in</span>
+            </div>
+            <div class="glass stat-tile is-earn reveal" id="tileEarned" style="--d:.16s">
+              <span class="st-num tnum" data-count="earned">$0.00</span>
+              <span class="st-cap">Earned · 10% fee share</span>
+              <span class="st-foot">Settles to your wallet at launch</span>
+              <svg class="stat-spark" viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden="true"><path d="M2 52 L22 46 L40 49 L58 34 L76 38 L94 20 L118 6"/></svg>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ════════════════ HOW IT WORKS ════════════════ -->
+    <section class="section" id="how">
+      <div class="wrap">
+        <span class="eyebrow reveal"><span class="dot"></span>How it works</span>
+        <h2 class="reveal" style="--d:.06s; margin:14px 0 32px">THREE STEPS TO EARN.</h2>
+        <div class="steps">
+
+          <div class="card step reveal" style="--d:.04s">
+            <span class="step-ix">01</span>
+            <div class="step-ico"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></div>
+            <h3>Copy your link</h3>
+            <p>Grab your unique referral link above — one tap, it's on your clipboard.</p>
+            <span class="step-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </div>
+
+          <div class="card step reveal" style="--d:.14s">
+            <span class="step-ix">02</span>
+            <div class="step-ico"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></div>
+            <h3>Share it</h3>
+            <p>Post it on X, drop it in a Discord, send it to the friend who never stops talking football.</p>
+            <span class="step-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </div>
+
+          <div class="card step reveal" style="--d:.24s">
+            <span class="step-ix">03</span>
+            <div class="step-ico"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.2 7l2.8 2.8M17 14.2l2.8 2.8M2 12h4M18 12h4M4.2 17l2.8-2.8M17 9.8l2.8-2.8"/><circle cx="12" cy="12" r="3.4"/></svg></div>
+            <h3>Earn 10% on every trade</h3>
+            <p>Every trader you bring pays you 10% of their fees — non-custodial, settled to your wallet on Solana.</p>
+            <span class="step-arrow"></span>
+          </div>
+
+        </div>
+
+        <!-- share buttons -->
+        <div class="inv-share-row reveal" style="--d:.16s; margin-top:30px">
+          <a class="btn btn-lime" id="shareX" target="_blank" rel="noopener" href="#">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/></svg>
+            Share on X
+          </a>
+          <a class="btn btn-ghost" id="shareDiscord" target="_blank" rel="noopener" href="https://discord.com/channels/@me">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.317 4.369A19.79 19.79 0 0 0 15.885 3a.074.074 0 0 0-.078.037c-.21.375-.444.864-.608 1.249a18.27 18.27 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.249A.077.077 0 0 0 9.018 3a19.736 19.736 0 0 0-4.432 1.369.07.07 0 0 0-.032.027C1.756 8.62.964 12.766 1.352 16.86a.083.083 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.873-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.927 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .079.009c.12.099.245.198.372.292a.077.077 0 0 1-.006.127c-.598.349-1.22.645-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.056c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.029ZM8.02 14.331c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.418 2.157-2.418 1.21 0 2.176 1.094 2.157 2.418 0 1.334-.956 2.419-2.157 2.419Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.418 2.157-2.418 1.21 0 2.176 1.094 2.157 2.418 0 1.334-.946 2.419-2.157 2.419Z"/></svg>
+            Discord
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ════════════════ LEADERBOARD ════════════════ -->
+    <section class="section">
+      <div class="wrap">
+        <div class="lb-head">
+          <div>
+            <span class="eyebrow reveal"><span class="dot"></span>Referral Leaderboard</span>
+            <h2 class="reveal" style="--d:.06s; margin-top:14px">TOP REFERRERS.</h2>
+          </div>
+          <span class="kicker reveal" style="--d:.1s">Updated live · pre-launch</span>
+        </div>
+
+        <div class="glass lb-wrap reveal" style="--d:.08s">
+          <table class="lb">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Referrer</th>
+                <th class="num">Referrals</th>
+                <th class="num">Earned</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="rank"><span class="lb-ranknum">01</span></td>
+                <td class="who">degen.sol</td>
+                <td class="num">412</td>
+                <td class="num earn">$8,240.50</td>
+              </tr>
+              <tr>
+                <td class="rank">02</td>
+                <td class="who">xG_maxi</td>
+                <td class="num">389</td>
+                <td class="num earn">$7,118.20</td>
+              </tr>
+              <tr>
+                <td class="rank">03</td>
+                <td class="who">north_stand</td>
+                <td class="num">271</td>
+                <td class="num earn">$5,402.75</td>
+              </tr>
+              <tr>
+                <td class="rank">04</td>
+                <td class="who">tikitaka.eth</td>
+                <td class="num">203</td>
+                <td class="num earn">$3,987.10</td>
+              </tr>
+              <tr>
+                <td class="rank">05</td>
+                <td class="who">var_was_right</td>
+                <td class="num">158</td>
+                <td class="num earn">$2,944.00</td>
+              </tr>
+              <tr class="me">
+                <td class="rank">973</td>
+                <td class="who">YOU<span class="youtag">YOU</span></td>
+                <td class="num">0</td>
+                <td class="num earn">$0.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ════════════════ FAQ ════════════════ -->
+    <section class="section">
+      <div class="wrap">
+        <span class="eyebrow reveal"><span class="dot"></span>FAQ</span>
+        <h2 class="reveal" style="--d:.06s; margin:14px 0 30px">QUESTIONS, ANSWERED.</h2>
+
+        <div class="faq" id="faq">
+
+          <div class="qa reveal" style="--d:.04s">
+            <button class="qa-q" aria-expanded="false">How do referrals work?<span class="ic" aria-hidden="true"></span></button>
+            <div class="qa-body"><div><p class="qa-a">
+              Every wallet that signs up through your link <span class="lime">tail.trade/r/3KLPVXQ</span> is permanently
+              tagged to you. From then on you earn a <b>10% share of their trading fees</b> — automatically, for as long
+              as they trade on TAIL.TRADE. No caps, no claim deadlines, no custody of their funds.
+            </p></div></div>
+          </div>
+
+          <div class="qa reveal" style="--d:.1s">
+            <button class="qa-q" aria-expanded="false">When do I earn?<span class="ic" aria-hidden="true"></span></button>
+            <div class="qa-body"><div><p class="qa-a">
+              You start accruing the moment a referred trader opens their first position. Fee-share rewards are tracked
+              now and <b>settle to your wallet at launch</b> — non-custodial, on Solana. The two tiles above stay at
+              <span class="lime">0</span> until your first referral trades, then they tick up in real time.
+            </p></div></div>
+          </div>
+
+          <div class="qa reveal" style="--d:.16s">
+            <button class="qa-q" aria-expanded="false">Can I share on social?<span class="ic" aria-hidden="true"></span></button>
+            <div class="qa-body"><div><p class="qa-a">
+              Absolutely — that's the point. Use the <b>Share on X</b> and <b>Discord</b> buttons above for a prefilled
+              post, or paste your link anywhere: group chats, threads, your bio. Every signup that goes on to trade
+              counts toward your referrals and your spot on the leaderboard.
+            </p></div></div>
+          </div>
+
+          <div class="qa reveal" style="--d:.22s">
+            <button class="qa-q" aria-expanded="false">What happens at launch?<span class="ic" aria-hidden="true"></span></button>
+            <div class="qa-body"><div><p class="qa-a">
+              At launch your accrued fee share becomes claimable straight to your wallet, and referrers carry
+              <b>early access, priority queue placement, and leaderboard standing</b> into the live product. TAIL.TRADE
+              is the first perp for sports — long or short any club with up to <span class="lime">30x leverage</span>,
+              settled trustlessly on Solana. Bring traders now; earn from day one.
+            </p></div></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- scripts LAST, in THIS order (no match-data.js on this page): -->
+  <script src="app.js"></script>
+  <script>
+    /* page-specific JS — app.js has run, so window.Tail + the DOM exist */
+    (function () {
+      const T = window.Tail;
+      const REF_URL = 'https://tail.trade/r/3KLPVXQ';
+      const COPY_MSG = 'Referral link copied';
+      const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+      /* ── hero: per-word masked reveal (one lime word) ── */
+      (function heroWords() {
+        const h1 = document.getElementById('invH1');
+        if (!h1) return;
+        const words = [['YOUR', 0], ['REFERRAL', 1], ['POWER.', 1]]; // [text, isLime]
+        h1.innerHTML = words.map(([w, lime], i) =>
+          `<span class="w"><span style="animation-delay:${0.08 + i * 0.11}s"${lime ? ' class="lime"' : ''}>${w}</span></span>`
+        ).join(' ');
+      })();
+
+      /* ── copy button (checkmark flash + toast) ── */
+      const copyBtn = document.getElementById('copyBtn');
+      function fireCopy(btn) {
+        T && T.copy ? T.copy(REF_URL, COPY_MSG) : navigator.clipboard?.writeText(REF_URL);
+        if (btn && btn.classList.contains('copy-btn')) {
+          btn.classList.add('done');
+          clearTimeout(btn._t);
+          btn._t = setTimeout(() => btn.classList.remove('done'), 1700);
+        }
+      }
+      // any [data-copy] control copies; the styled .copy-btn also flashes the checkmark
+      document.querySelectorAll('[data-copy]').forEach(b =>
+        b.addEventListener('click', (e) => { e.preventDefault(); fireCopy(b); })
+      );
+
+      /* ── share on X: prefilled on-brand intent ── */
+      (function shareX() {
+        const a = document.getElementById('shareX');
+        if (!a) return;
+        const text = "I'm trading sports like perps on @taildottrade — the first perp DEX for football. Long your club, short your rivals, up to 30x. Whitelist's open:";
+        a.href = 'https://twitter.com/intent/tweet?text=' +
+          encodeURIComponent(text) + '&url=' + encodeURIComponent(REF_URL);
+      })();
+
+      /* ── count-up stats on reveal (Tail.countTo) ── */
+      function onReveal(el, cb) {
+        if (reduce) { cb(); return; }
+        const io = new IntersectionObserver((es) => {
+          es.forEach(en => { if (en.isIntersecting) { cb(); io.disconnect(); } });
+        }, { threshold: 0.5 });
+        io.observe(el);
+      }
+      const refNode = document.querySelector('[data-count="referrals"]');
+      const earnNode = document.querySelector('[data-count="earned"]');
+      // Pre-launch values are 0 — Tail.countTo animates to the same, so this is a clean settle.
+      if (refNode) onReveal(refNode, () => T.countTo(refNode, 0, { dur: 1100, dp: 0 }));
+      if (earnNode) onReveal(earnNode, () => T.countTo(earnNode, 0, { dur: 1300, dp: 2, prefix: '$' }));
+
+      /* ── FAQ accordion (spring open/close, one open at a time) ── */
+      const faq = document.getElementById('faq');
+      if (faq) {
+        faq.querySelectorAll('.qa-q').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qa = btn.closest('.qa');
+            const isOpen = qa.classList.contains('open');
+            faq.querySelectorAll('.qa.open').forEach(o => {
+              o.classList.remove('open');
+              o.querySelector('.qa-q')?.setAttribute('aria-expanded', 'false');
+            });
+            if (!isOpen) { qa.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+          });
+        });
+        // open the first by default
+        const first = faq.querySelector('.qa');
+        if (first) { first.classList.add('open'); first.querySelector('.qa-q')?.setAttribute('aria-expanded', 'true'); }
+      }
+    })();
+  </script>
+</body>
+</html>

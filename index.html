@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TAIL.TRADE — Join the Whitelist</title>
+<meta name="description" content="The first perp for sports. Go long or short on a football club with up to 30X leverage — a position that stays open across every match, every transfer, every season. Whitelist now open." />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  /* ============================================================
+     index.html — JOIN · page-specific styles only.
+     Shared atoms (.wrap .section .hero .card .glass .btn .eyebrow
+     .lead .reveal .badge .tag .lime .mono .tnum) live in styles.css.
+     ============================================================ */
+
+  /* ── HERO layout: copy column + live chart centerpiece ── */
+  .joinHero{ position:relative; overflow:hidden; }
+  .joinHero .wrap{ display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1.08fr);
+    gap:clamp(28px,4vw,64px); align-items:center; width:100%; }
+  .joinHero-copy{ max-width:36rem; }
+
+  /* kinetic Space-Mono headline — per-word masked reveal */
+  .kine{ font-family:var(--mono); font-weight:700; text-transform:uppercase; letter-spacing:-.02em;
+    line-height:1.0; font-size:clamp(34px,5.6vw,68px); margin:22px 0 0; }
+  .kine .ln{ display:block; overflow:hidden; padding-bottom:.06em; }
+  .kine .w{ display:inline-block; transform:translateY(112%) rotate(3deg); opacity:0;
+    will-change:transform,opacity; }
+  .kine.go .w{ transform:none; opacity:1;
+    transition:transform .82s var(--ease-spring), opacity .6s ease;
+    transition-delay:var(--wd,0s); }
+  .kine .w.lime{ color:var(--lime); position:relative; }
+  /* lime word gets a soft underglow once it lands */
+  .kine .w.lime::after{ content:''; position:absolute; left:0; right:0; bottom:.04em; height:2px;
+    background:var(--lime); box-shadow:var(--glow-lime); transform:scaleX(0); transform-origin:left;
+    opacity:0; }
+  .kine.go .w.lime::after{ transform:scaleX(1); opacity:.9;
+    transition:transform .7s var(--ease-spring) .9s, opacity .4s ease .9s; }
+
+  .joinHero .lead{ margin-top:22px; }
+  .joinHero .cta-row{ margin-top:30px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  .joinHero .micro{ margin-top:20px; display:flex; align-items:center; gap:10px;
+    font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .joinHero .micro .av{ display:inline-flex; }
+  .joinHero .micro .av i{ width:18px; height:18px; border-radius:50%; display:inline-block;
+    border:1.5px solid var(--bg); margin-left:-6px;
+    background:linear-gradient(135deg,var(--bg-3),var(--bg-4)); }
+  .joinHero .micro .av i:first-child{ margin-left:0; }
+  .joinHero .micro b{ color:var(--lime); font-weight:700; }
+
+  /* ── HERO CHART centerpiece (the product in one glance) ── */
+  .chartCard{ position:relative; border-radius:var(--r-2xl); padding:14px 16px 16px;
+    background:linear-gradient(180deg,rgba(20,25,32,.72),rgba(12,15,20,.66));
+    backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:0 40px 90px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.07),
+      0 0 60px rgba(178,237,104,.06);
+    opacity:0; transform:translateY(22px) scale(.985);
+    transition:opacity 1s ease .15s, transform 1s var(--ease-spring) .15s; }
+  .chartCard.in{ opacity:1; transform:none; }
+  .chartCard::before{ content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:radial-gradient(120% 90% at 82% 12%, rgba(178,237,104,.08), transparent 55%); }
+
+  .chartHead{ display:flex; align-items:center; gap:12px; padding:6px 6px 12px; position:relative; z-index:2; }
+  .chartHead .tk{ font-family:var(--mono); font-weight:700; font-size:14px; letter-spacing:-.01em;
+    color:var(--text); display:flex; align-items:baseline; gap:9px; }
+  .chartHead .tk .sub{ color:var(--muted); font-size:11px; letter-spacing:.04em; }
+  .chartHead .live{ display:inline-flex; align-items:center; gap:7px; font-family:var(--mono);
+    font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--lime); }
+  .chartHead .live .d{ width:6px; height:6px; border-radius:50%; background:var(--lime);
+    box-shadow:0 0 8px var(--lime); animation:pulse 1.8s ease-in-out infinite; }
+  .chartHead .clock{ margin-left:auto; font-family:var(--mono); font-weight:700; font-size:13px;
+    color:var(--text); font-variant-numeric:tabular-nums; letter-spacing:.02em;
+    display:flex; align-items:center; gap:8px; }
+  .chartHead .clock .sc{ color:var(--text-2); font-size:11px; padding:2px 7px; border:1px solid var(--border);
+    border-radius:5px; }
+  .chartWrap{ position:relative; }
+  .chartWrap canvas{ width:100%; height:auto; display:block; border-radius:var(--r-lg); }
+  /* goal flash label that pops over the canvas */
+  .goalPop{ position:absolute; z-index:3; pointer-events:none; font-family:var(--mono); font-weight:700;
+    font-size:11px; letter-spacing:.04em; color:#0A0C10; background:var(--lime);
+    padding:5px 10px; border-radius:6px; box-shadow:0 6px 20px rgba(178,237,104,.45), var(--glow-lime);
+    transform:translate(-50%,-140%) scale(.6); opacity:0; white-space:nowrap; }
+  .goalPop::after{ content:''; position:absolute; left:50%; bottom:-5px; transform:translateX(-50%);
+    border:5px solid transparent; border-top-color:var(--lime); border-bottom:0; }
+  .goalPop.show{ opacity:1; transform:translate(-50%,-140%) scale(1);
+    transition:opacity .25s ease, transform .5s var(--ease-bounce); }
+  .chartFoot{ display:flex; align-items:center; gap:14px; padding:12px 6px 4px; position:relative; z-index:2;
+    flex-wrap:wrap; }
+  .chartFoot .leg{ display:inline-flex; align-items:center; gap:7px; font-family:var(--mono);
+    font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-2); }
+  .chartFoot .leg .sw{ width:18px; height:3px; border-radius:2px; }
+  .chartFoot .src{ margin-left:auto; font-family:var(--mono); font-size:10px; letter-spacing:.06em;
+    color:var(--muted); text-transform:uppercase; }
+
+  /* ── PROOF STRIP (count-up stats) ── */
+  .proof{ border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,rgba(15,20,25,.5),rgba(12,14,18,.2)); }
+  .proof .wrap{ display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+    padding-top:clamp(30px,4vw,46px); padding-bottom:clamp(30px,4vw,46px); }
+  .proof .cell{ text-align:center; padding:6px 14px; position:relative; }
+  .proof .cell + .cell::before{ content:''; position:absolute; left:0; top:14%; bottom:14%; width:1px;
+    background:linear-gradient(180deg,transparent,var(--border),transparent); }
+  .proof .pn{ font-family:var(--mono); font-weight:700; font-variant-numeric:tabular-nums;
+    font-size:clamp(34px,4.6vw,52px); line-height:1; color:var(--text); letter-spacing:-.02em; }
+  .proof .pn .u{ color:var(--lime); }
+  .proof .pl{ margin-top:12px; font-family:var(--mono); font-size:10.5px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--text-2); }
+
+  /* ── WHY JOIN bento ── */
+  .why .head{ max-width:52rem; }
+  .why .eyebrow{ margin-bottom:18px; }
+  .bento{ margin-top:clamp(32px,4vw,52px); display:grid; gap:18px;
+    grid-template-columns:repeat(2,1fr); }
+  .bento .card{ position:relative; overflow:hidden; display:flex; flex-direction:column;
+    min-height:248px; padding:26px; }
+  .bento .card .top{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+  .bento .card .no{ font-family:var(--mono); font-weight:700; font-size:12px; color:var(--lime);
+    letter-spacing:.1em; }
+  .bento .card h3{ font-family:var(--mono); font-weight:700; font-size:18px; text-transform:uppercase;
+    letter-spacing:-.01em; margin-top:14px; color:var(--text); line-height:1.12; }
+  .bento .card p{ color:var(--text-2); font-size:13.5px; line-height:1.6; margin-top:10px; max-width:34ch; }
+  .bento .card .spec{ margin-top:auto; padding-top:18px; }
+  .bento .card .viz{ position:relative; height:74px; margin-top:16px; }
+  .bento .card .viz canvas{ position:absolute; inset:0; width:100%; height:100%; }
+  /* radar (CSS) lives top-right of card 02 */
+  .miniRadar{ position:relative; width:58px; height:58px; border-radius:50%; flex:0 0 auto;
+    background:radial-gradient(circle, rgba(178,237,104,.06) 0%, transparent 70%); border:1px solid var(--border); overflow:hidden; }
+  .miniRadar::before{ content:''; position:absolute; inset:0; border-radius:50%;
+    background:repeating-radial-gradient(circle, transparent 0 9px, rgba(42,48,56,.7) 9px 10px); }
+  .miniRadar .sweep{ position:absolute; inset:0; border-radius:50%;
+    background:conic-gradient(from 0deg, rgba(178,237,104,.5), rgba(178,237,104,.04) 50deg, transparent 80deg);
+    animation:spin 3s linear infinite; }
+  .miniRadar .blip{ position:absolute; width:5px; height:5px; border-radius:50%; background:var(--lime);
+    box-shadow:0 0 7px var(--lime); opacity:0; animation:blip 3s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg) } }
+  @keyframes blip{ 0%,100%{opacity:0} 9%{opacity:1} 32%{opacity:.2} }
+  /* gauge (SVG) for card 01 */
+  .miniGauge{ position:relative; width:58px; height:40px; flex:0 0 auto; }
+  .miniGauge svg{ width:100%; height:100%; overflow:visible; }
+  .miniGauge .trk{ fill:none; stroke:var(--border); stroke-width:7; stroke-linecap:round; }
+  .miniGauge .fil{ fill:none; stroke:var(--lime); stroke-width:7; stroke-linecap:round;
+    stroke-dasharray:1; stroke-dashoffset:1; filter:drop-shadow(0 0 5px rgba(178,237,104,.6));
+    animation:gfill 3.6s var(--ease-spring) infinite; }
+  @keyframes gfill{ 0%{stroke-dashoffset:1} 42%{stroke-dashoffset:.18} 80%{stroke-dashoffset:.18} 100%{stroke-dashoffset:1} }
+
+  /* ── SKEW TICKER MARQUEE ── */
+  .ticker{ position:relative; padding:clamp(34px,5vw,60px) 0; overflow:hidden;
+    border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,rgba(12,14,18,0),rgba(15,20,25,.35),rgba(12,14,18,0)); }
+  .skewWrap{ width:118%; margin-left:-9%; transform:skewY(-4deg); display:flex; flex-direction:column; gap:12px; }
+  .mq{ overflow:hidden; white-space:nowrap; display:flex; -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent); }
+  .mq-track{ display:inline-flex; flex:0 0 auto; gap:30px; padding-right:30px; will-change:transform; }
+  .mq.a .mq-track{ animation:mqa 34s linear infinite; }
+  .mq.b .mq-track{ animation:mqb 40s linear infinite; }
+  @keyframes mqa{ from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  @keyframes mqb{ from{transform:translateX(-50%)} to{transform:translateX(0)} }
+  .mq .ti{ display:inline-flex; align-items:baseline; gap:9px; font-family:var(--mono); font-weight:700;
+    font-size:clamp(18px,2vw,24px); letter-spacing:.01em; }
+  .mq .ti .sym{ color:var(--text); }
+  .mq .ti .pc{ font-variant-numeric:tabular-nums; font-size:.7em; }
+  .mq .ti.up .pc{ color:var(--lime); } .mq .ti.dn .pc{ color:var(--crimson-l); }
+  .mq .ti .ar{ font-size:.62em; transform:translateY(-1px); }
+  .mq .ti.up .sym{ } .mq .ti .dotsep{ color:var(--border); }
+
+  /* ── CLOSING CTA BAND ── */
+  .endBand{ position:relative; overflow:hidden; }
+  .endBand .panel{ position:relative; border-radius:var(--r-2xl); overflow:hidden;
+    border:1px solid rgba(178,237,104,.22);
+    background:linear-gradient(160deg,rgba(26,31,38,.72),rgba(12,15,20,.6));
+    box-shadow:0 40px 90px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+    padding:clamp(40px,6vw,80px) clamp(28px,5vw,72px); text-align:center; }
+  .endBand .panel::before{ content:''; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(80% 140% at 50% 120%, rgba(178,237,104,.14), transparent 60%); }
+  .endBand .panel canvas{ position:absolute; inset:0; width:100%; height:100%; opacity:.5; pointer-events:none; }
+  .endBand h2{ position:relative; z-index:2; font-size:clamp(28px,4.6vw,52px); }
+  .endBand h2 .lime{ color:var(--lime); }
+  .endBand .sub{ position:relative; z-index:2; margin:18px auto 0; max-width:46ch;
+    color:var(--text-2); font-size:clamp(14px,1.4vw,17px); }
+  .endBand .cta-row{ position:relative; z-index:2; margin-top:32px; display:flex; gap:14px;
+    justify-content:center; flex-wrap:wrap; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width:960px){
+    .joinHero .wrap{ grid-template-columns:1fr; gap:36px; }
+    .joinHero{ min-height:auto; padding-top:calc(var(--hdr-h) + 28px); padding-bottom:56px; }
+    .joinHero-copy{ max-width:none; }
+    .chartCard{ order:2; }
+    .bento{ grid-template-columns:1fr; }
+  }
+  @media (max-width:560px){
+    .proof .wrap{ grid-template-columns:repeat(2,1fr); gap:26px 0; }
+    .proof .cell:nth-child(3)::before,.proof .cell:nth-child(1)::before{ display:none; }
+    .proof .cell:nth-child(3),.proof .cell:nth-child(4){ padding-top:8px; }
+    .chartHead .clock .sc{ display:none; }
+    .endBand .cta-row .btn{ width:100%; }
+  }
+</style>
+</head>
+<body data-page="join">
+  <main class="page">
+
+    <!-- ============================================================
+         HERO — kinetic headline + live price/gates chart centerpiece
+         ============================================================ -->
+    <section class="hero joinHero">
+      <div class="wrap">
+
+        <!-- copy column -->
+        <div class="joinHero-copy">
+          <span class="eyebrow"><span class="dot"></span>Whitelist Now Open</span>
+
+          <h1 class="kine" id="kine" aria-label="The first perp for sports.">
+            <span class="ln"><span class="w">The</span> <span class="w">First</span></span>
+            <span class="ln"><span class="w">Perp</span> <span class="w">For</span></span>
+            <span class="ln"><span class="w lime">Sports.</span></span>
+          </h1>
+
+          <p class="lead">Your position stays open across every match, every transfer, every season. The Perp DEX architecture you already know — for a totally new asset class.</p>
+
+          <div class="cta-row">
+            <button class="btn btn-lime btn-lg" data-action="join">Join Whitelist</button>
+            <a class="btn btn-ghost btn-lg" href="https://docs.tail.trade" target="_blank" rel="noopener">View Docs</a>
+          </div>
+
+          <div class="micro">
+            <span class="av"><i></i><i></i><i></i><i></i></span>
+            <span><b>972</b> traders already in the queue · settling on Solana</span>
+          </div>
+        </div>
+
+        <!-- live chart centerpiece -->
+        <div class="chartCard" id="chartCard">
+          <div class="chartHead">
+            <span class="tk" id="ckTk">FRST<span class="sub">/ FRST-PERP</span></span>
+            <span class="live"><span class="d"></span>Live</span>
+            <span class="clock"><span class="sc" id="ckScore">0 – 0</span><span id="ckClock">0'</span></span>
+          </div>
+          <div class="chartWrap" id="chartWrap">
+            <canvas id="gatesChart" width="720" height="430" aria-label="Live price chart: Forest perp resolving into the WIN gate after an 89th-minute goal"></canvas>
+            <div class="goalPop" id="goalPop">⚽ 89' FOREST · 1–0</div>
+          </div>
+          <div class="chartFoot">
+            <span class="leg"><span class="sw" style="background:var(--lime)"></span>Notch price</span>
+            <span class="leg"><span class="sw" style="background:var(--text-2);opacity:.5"></span>W / D / L gates</span>
+            <span class="src">Europa League · live oracle</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PROOF STRIP — count-up stats
+         ============================================================ -->
+    <section class="proof" id="proof">
+      <div class="wrap">
+        <div class="cell">
+          <div class="pn"><span data-count="30" data-suffix="">0</span><span class="u">X</span></div>
+          <div class="pl">Max Leverage</div>
+        </div>
+        <div class="cell">
+          <div class="pn"><span data-count="0" data-zero="1">0</span><span class="u">%</span></div>
+          <div class="pl">Slippage</div>
+        </div>
+        <div class="cell">
+          <div class="pn"><span data-count="6">0</span><span class="u">+</span></div>
+          <div class="pl">Leagues</div>
+        </div>
+        <div class="cell">
+          <div class="pn"><span data-count="23">0</span></div>
+          <div class="pl">Markets Live</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         WHY JOIN — protocol-spec bento
+         ============================================================ -->
+    <section class="section why">
+      <div class="wrap">
+        <div class="head">
+          <span class="eyebrow reveal"><span class="dot"></span>System Status: Revolution</span>
+          <h2 class="reveal" style="--d:.06s">Why join the whitelist</h2>
+          <p class="lead reveal" style="--d:.12s">Four guarantees baked into the protocol. Not a sportsbook — a perpetuals DEX where every club is a tradeable, oracle-priced asset.</p>
+        </div>
+
+        <div class="bento">
+
+          <!-- 01 · Sports with leverage (gauge) -->
+          <article class="card reveal" style="--d:0s">
+            <div class="top">
+              <div>
+                <span class="no">01</span>
+                <h3>Sports with leverage</h3>
+              </div>
+              <div class="miniGauge" aria-hidden="true">
+                <svg viewBox="0 0 60 40">
+                  <path class="trk" d="M6 36 A24 24 0 0 1 54 36" pathLength="1"/>
+                  <path class="fil" d="M6 36 A24 24 0 0 1 54 36" pathLength="1"/>
+                </svg>
+              </div>
+            </div>
+            <p>Go long or short on a football club with leverage. Not a bet — a position. Hold it for a season, hedge at halftime, or trade the transfer window.</p>
+            <div class="spec"><span class="tag">30X Leverage</span></div>
+          </article>
+
+          <!-- 02 · Real-time risk engine (radar) -->
+          <article class="card reveal" style="--d:.1s">
+            <div class="top">
+              <div>
+                <span class="no">02</span>
+                <h3>Real-time risk engine</h3>
+              </div>
+              <div class="miniRadar" aria-hidden="true">
+                <div class="sweep"></div>
+                <span class="blip" style="left:62%;top:30%;animation-delay:.2s"></span>
+                <span class="blip" style="left:34%;top:58%;animation-delay:1.1s"></span>
+                <span class="blip" style="left:70%;top:64%;animation-delay:2.0s"></span>
+              </div>
+            </div>
+            <p>Multi-layer oracle protection: confidence-weighted signals, capped settlement moves, a hard cause-effect invariant. Bad data gets attenuated; correct data amplified.</p>
+            <div class="spec"><span class="tag">Circuit Breakers</span></div>
+          </article>
+
+          <!-- 03 · Non-custodial settlement (candles) -->
+          <article class="card reveal" style="--d:.18s">
+            <div class="top">
+              <div>
+                <span class="no">03</span>
+                <h3>Non-custodial settlement</h3>
+              </div>
+            </div>
+            <p>Funds settle to your wallet. Cross-margined perpetuals. Trustless, verifiable, transparent.</p>
+            <div class="viz" aria-hidden="true"><canvas data-viz="candles"></canvas></div>
+            <div class="spec"><span class="tag">0 Withdrawal Delays</span></div>
+          </article>
+
+          <!-- 04 · Every club, one oracle (sparkline) -->
+          <article class="card reveal" style="--d:.26s">
+            <div class="top">
+              <div>
+                <span class="no">04</span>
+                <h3>Every club, one oracle</h3>
+              </div>
+            </div>
+            <p>One rating engine prices every team in every league. Add a league — every club in it gets a tradeable index.</p>
+            <div class="viz" aria-hidden="true"><canvas data-viz="spark"></canvas></div>
+            <div class="spec"><span class="tag">6+ Leagues</span></div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SKEW TICKER MARQUEE
+         ============================================================ -->
+    <section class="ticker" aria-hidden="true">
+      <div class="skewWrap">
+        <div class="mq a"><div class="mq-track" id="mqA"></div></div>
+        <div class="mq b"><div class="mq-track" id="mqB"></div></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CLOSING CTA BAND
+         ============================================================ -->
+    <section class="section endBand">
+      <div class="wrap">
+        <div class="panel reveal">
+          <canvas id="bandSpark" aria-hidden="true"></canvas>
+          <h2>The Hyperliquid of sports. <span class="lime">Join us.</span></h2>
+          <p class="sub">Prove your knowledge and win. Whitelist is open — reserve your spot and long your conviction before launch.</p>
+          <div class="cta-row">
+            <button class="btn btn-lime btn-lg" data-action="join">Join Whitelist</button>
+            <a class="btn btn-ghost btn-lg" href="https://docs.tail.trade" target="_blank" rel="noopener">Read the Docs</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- scripts LAST, in THIS order -->
+  <script src="assets/match-data.js"></script>  <!-- window.MATCHES + helpers (hero gates chart) -->
+  <script src="app.js"></script>                <!-- injects chrome + window.Tail -->
+  <script>
+  /* ============================================================
+     JOIN page script — runs after app.js, so window.Tail + DOM exist.
+     Respects prefers-reduced-motion. All animation is canvas/transform.
+     ============================================================ */
+  (function () {
+    'use strict';
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const Tail = window.Tail || {};
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const map = (v, a, b, c, d) => c + (d - c) * ((v - a) / (b - a));
+    const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+    const LIME = '#B2ED68', LIME_L = '#C4F285', CRIMSON = '#B30F43', CRIMSON_L = '#D4135A';
+    const TXT2 = '#8C919A', MUTED = '#5C6370', BORDER = '#2A3038';
+
+    // Resolve when web fonts are ready, but never hang on it — fall back after
+    // a short timeout so canvases/static renders always paint (fonts.ready can stall).
+    const whenFontsReady = () => new Promise(res => {
+      let done = false; const go = () => { if (!done) { done = true; res(); } };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+      else go();
+      setTimeout(go, 600);
+    });
+
+    /* ── 1 · kinetic headline reveal (per-word, staggered) ────────── */
+    (function headline() {
+      const k = document.getElementById('kine'); if (!k) return;
+      const words = k.querySelectorAll('.w');
+      words.forEach((w, i) => w.style.setProperty('--wd', (0.12 + i * 0.085).toFixed(3) + 's'));
+      if (RM) { k.classList.add('go'); return; }
+      // kick after fonts settle so glyphs measure right
+      whenFontsReady().then(() =>
+        requestAnimationFrame(() => requestAnimationFrame(() => k.classList.add('go'))));
+    })();
+
+    /* ── 2 · HERO live price + gates chart (the centerpiece) ──────── */
+    (function gatesChart() {
+      const card = document.getElementById('chartCard');
+      const cv = document.getElementById('gatesChart');
+      if (!cv || !window.MATCHES) return;
+      const M = window.MATCHES.forest;                  // clean 89' snap into WIN gate
+      const priceAt = window.MATCHES_priceAt, oddsAt = window.MATCHES_oddsAt;
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;                // internal coord space (fixed)
+      const DPR = Math.min(devicePixelRatio || 1, 2);
+      // render at DPR for crispness while keeping the 720×430 coordinate system
+      cv.width = W * DPR; cv.height = H * DPR; ctx.scale(DPR, DPR);
+
+      const clockEl = document.getElementById('ckClock');
+      const scoreEl = document.getElementById('ckScore');
+      const pop = document.getElementById('goalPop');
+      const wrap = document.getElementById('chartWrap');
+
+      // reveal the card on scroll-in
+      const cio = new IntersectionObserver((es) => es.forEach(e => {
+        if (e.isIntersecting) { card.classList.add('in'); cio.unobserve(e.target); }
+      }), { threshold: 0.2 });
+      cio.observe(card);
+
+      // ── geometry ──
+      const PAD = { l: 50, r: 150, t: 24, b: 34 };       // right rail holds the gates
+      const PLOT = { x: PAD.l, y: PAD.t, w: W - PAD.l - PAD.r, h: H - PAD.t - PAD.b };
+      const railX = PLOT.x + PLOT.w + 14;                 // x where gate rails begin
+      const railW = W - railX - 12;
+
+      // price domain — pad the data range a touch
+      const P_MIN = M.priceMin, P_MAX = M.priceMax;
+      const yOf = p => PLOT.y + PLOT.h - map(clamp(p, P_MIN, P_MAX), P_MIN, P_MAX, 0, PLOT.h);
+      // x is match-minute from KO(0) to settle
+      const X0 = 0, X1 = M.ftMin;                        // 0' .. settle minute
+      const xOf = min => PLOT.x + map(clamp(min, X0, X1), X0, X1, 0, PLOT.w);
+
+      const goalMin = M.goals[0].min;                    // 89
+      const settlePrice = M.settle;                      // 123.46
+
+      // gate rows (top→bottom by price): win, draw, loss
+      const gates = [
+        { k: 'win', label: 'WIN', g: M.gates.win, win: true },
+        { k: 'draw', label: 'DRAW', g: M.gates.draw },
+        { k: 'loss', label: 'LOSS', g: M.gates.loss },
+      ];
+
+      // ── loop timing (ms) ──
+      const LOOP = 9000;
+      // phase map over p∈[0,1]:
+      //   .00–.06 hold (seam)   .06–.62 clock runs KO→89'  (price draws, flat)
+      //   ~.55    goal fires     .55–.86 price detaches & climbs into WIN gate
+      //   .86–.94 settle glow    .94–1.0 fade out → matches t=0 (seam)
+      let raf, lastP = 1, running = true;
+
+      function fmtClock(min) {
+        if (min <= 90) return Math.round(min) + "'";
+        return "90+" + Math.round(min - 90) + "'";
+      }
+
+      function roundRect(x, y, w, h, r) {
+        r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawGrid(a) {
+        ctx.save();
+        ctx.lineWidth = 1;
+        ctx.font = '500 10px "Space Mono", monospace';
+        ctx.textBaseline = 'middle';
+        const rows = 4;
+        for (let r = 0; r <= rows; r++) {
+          const price = P_MIN + (P_MAX - P_MIN) * (r / rows);
+          const y = Math.round(yOf(price)) + 0.5;
+          ctx.strokeStyle = `rgba(42,48,56,${0.5 * a})`;
+          ctx.beginPath(); ctx.moveTo(PLOT.x, y); ctx.lineTo(PLOT.x + PLOT.w, y); ctx.stroke();
+          ctx.fillStyle = `rgba(92,99,112,${0.8 * a})`;
+          ctx.textAlign = 'right';
+          ctx.fillText('$' + price.toFixed(0), PLOT.x - 8, y);
+        }
+        // KO baseline marker (vertical)
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = `rgba(42,48,56,${0.7 * a})`;
+        const kx = Math.round(xOf(0)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(kx, PLOT.y); ctx.lineTo(kx, PLOT.y + PLOT.h); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // faint horizontal guide-lines from each gate price across the plot
+      function drawGateGuides(a) {
+        ctx.save();
+        ctx.setLineDash([2, 5]); ctx.lineWidth = 1;
+        gates.forEach(gt => {
+          const y = Math.round(yOf(gt.g.price)) + 0.5;
+          const c = gt.win ? '178,237,104' : gt.k === 'draw' ? '140,145,154' : '179,15,67';
+          ctx.strokeStyle = `rgba(${c},${0.22 * a})`;
+          ctx.beginPath(); ctx.moveTo(PLOT.x, y); ctx.lineTo(railX, y); ctx.stroke();
+        });
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // draw the price polyline from KO(0) up to current minute `mNow`,
+      // sampling the real data; returns the head point {x,y,price}
+      function drawPrice(mNow, a, climbT) {
+        // sample every ~1.5 minutes for a smooth line
+        const pts = [];
+        for (let m = X0; m <= mNow + 0.001; m += 1.5) {
+          const mm = Math.min(m, mNow);
+          pts.push({ x: xOf(mm), y: yOf(priceAt(M, mm)), m: mm });
+        }
+        // ensure exact head
+        pts.push({ x: xOf(mNow), y: yOf(priceAt(M, mNow)), m: mNow });
+        const head = pts[pts.length - 1];
+
+        // area fill under the drawn line
+        if (pts.length > 1) {
+          const grd = ctx.createLinearGradient(0, PLOT.y, 0, PLOT.y + PLOT.h);
+          grd.addColorStop(0, `rgba(178,237,104,${0.20 * a})`);
+          grd.addColorStop(1, 'rgba(178,237,104,0)');
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, PLOT.y + PLOT.h);
+          pts.forEach(p => ctx.lineTo(p.x, p.y));
+          ctx.lineTo(head.x, PLOT.y + PLOT.h);
+          ctx.closePath(); ctx.fillStyle = grd; ctx.fill();
+        }
+        // the glowing line
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.beginPath();
+        pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+        ctx.strokeStyle = LIME; ctx.lineWidth = 3;
+        ctx.shadowColor = LIME; ctx.shadowBlur = 12 + climbT * 10;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = LIME_L; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.restore();
+        return head;
+      }
+
+      function drawHead(x, y, a, pulse) {
+        ctx.save();
+        ctx.globalAlpha = a;
+        // halo
+        const haloR = 9 + pulse * 6;
+        const halo = ctx.createRadialGradient(x, y, 0, x, y, haloR * 2.2);
+        halo.addColorStop(0, `rgba(178,237,104,${0.5 * a})`);
+        halo.addColorStop(1, 'rgba(178,237,104,0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(x, y, haloR * 2.2, 0, 7); ctx.fill();
+        // ring on pulse
+        if (pulse > 0.01) {
+          ctx.beginPath(); ctx.arc(x, y, lerp(7, 30, pulse), 0, 7);
+          ctx.strokeStyle = `rgba(178,237,104,${(1 - pulse) * 0.6 * a})`; ctx.lineWidth = 2; ctx.stroke();
+        }
+        // core dot
+        ctx.beginPath(); ctx.arc(x, y, 4.6 + pulse * 1.5, 0, 7);
+        ctx.fillStyle = '#fff'; ctx.shadowColor = LIME; ctx.shadowBlur = 16; ctx.fill();
+        ctx.restore();
+      }
+
+      // moving price tag pinned to the head, on the plot's right edge area
+      function drawPriceTag(price, y, a) {
+        ctx.save();
+        ctx.globalAlpha = a;
+        const label = '$' + price.toFixed(2);
+        ctx.font = '700 11px "Space Mono", monospace';
+        const tw = ctx.measureText(label).width;
+        const w = tw + 16, h = 20;
+        let tx = railX - w - 6, ty = clamp(y - h / 2, PLOT.y, PLOT.y + PLOT.h - h);
+        roundRect(tx, ty, w, h, 5);
+        ctx.fillStyle = '#0E1116'; ctx.strokeStyle = `rgba(178,237,104,${0.7 * a})`; ctx.lineWidth = 1;
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = LIME; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+        ctx.fillText(label, tx + 8, ty + h / 2 + 0.5);
+        ctx.restore();
+      }
+
+      // the gate rails on the right: stacked rows, each at its price-y,
+      // showing label + target $ + live %, the winning one ignites.
+      function drawGates(a, oNow, ignite, resolved) {
+        const rh = 46, gap = 8;
+        gates.forEach(gt => {
+          const cy = clamp(yOf(gt.g.price), PLOT.y + rh / 2, PLOT.y + PLOT.h - rh / 2);
+          const ry = cy - rh / 2;
+          const isWin = gt.win;
+          const pct = oNow ? oNow[gt.k] : gt.g.prob;
+          const onCol = isWin ? '178,237,104' : gt.k === 'draw' ? '140,145,154' : '179,15,67';
+          const lit = isWin ? ignite : 0;
+
+          // connector tick from plot to rail at gate price
+          ctx.save();
+          ctx.globalAlpha = a;
+
+          // rail card
+          roundRect(railX, ry, railW, rh, 7);
+          ctx.fillStyle = `rgba(20,25,32,${0.85 * a})`;
+          ctx.fill();
+          ctx.lineWidth = 1 + lit * 1.2;
+          ctx.strokeStyle = `rgba(${onCol},${(0.28 + lit * 0.62) * a})`;
+          if (lit > 0.01) { ctx.shadowColor = `rgba(${onCol},${0.7 * lit})`; ctx.shadowBlur = 16 * lit; }
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // left accent bar
+          roundRect(railX + 4, ry + 6, 3, rh - 12, 1.5);
+          ctx.fillStyle = `rgba(${onCol},${(0.45 + lit * 0.55) * a})`; ctx.fill();
+
+          // label
+          ctx.textBaseline = 'alphabetic';
+          ctx.textAlign = 'left';
+          ctx.font = '700 10px "Space Mono", monospace';
+          ctx.fillStyle = lit > 0.3 ? `rgba(${onCol},${a})` : `rgba(140,145,154,${a})`;
+          ctx.fillText(gt.label, railX + 14, ry + 17);
+
+          // target price
+          ctx.font = '700 14px "Space Mono", monospace';
+          ctx.fillStyle = `rgba(230,232,235,${a})`;
+          ctx.fillText('$' + gt.g.price.toFixed(2), railX + 14, ry + 35);
+
+          // live % (right-aligned), counts as oracle updates
+          ctx.textAlign = 'right';
+          ctx.font = '700 13px "Space Mono", monospace';
+          const pctC = lit > 0.3 ? `rgba(${onCol},${a})` : `rgba(140,145,154,${a})`;
+          ctx.fillStyle = pctC;
+          ctx.fillText(Math.round(pct) + '%', railX + railW - 12, ry + 35);
+
+          // tiny "PROJECTION" cap on win when resolved
+          ctx.restore();
+        });
+
+        // when resolved, draw a connector from the settle head into the WIN rail
+        if (resolved > 0.01) {
+          const gt = gates[0];
+          const cy = clamp(yOf(gt.g.price), PLOT.y + 23, PLOT.y + PLOT.h - 23);
+          ctx.save();
+          ctx.globalAlpha = a * resolved;
+          ctx.strokeStyle = `rgba(178,237,104,${0.8 * a * resolved})`;
+          ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(xOf(X1), yOf(settlePrice));
+          ctx.lineTo(railX, cy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+      }
+
+      let popShown = false;
+      function setPopPos() {
+        // place goal pop above the price at the goal minute
+        const gx = (xOf(goalMin) / W) * wrap.clientWidth;
+        const gy = (yOf(priceAt(M, goalMin)) / H) * wrap.clientHeight;
+        pop.style.left = gx + 'px';
+        pop.style.top = gy + 'px';
+      }
+
+      function frame(tl) {
+        const p = tl / LOOP;
+
+        // seam fades
+        const introA = ss(0.0, 0.05, p);
+        const outroA = 1 - ss(0.95, 1.0, p);
+        const A = introA * outroA;
+
+        // clock progress: KO(0) → 89' goal sits near .56, then runs to settle by climb end
+        // minutes shown = 0..ftMin, but we ease so the goal lands mid-loop and the climb reads.
+        const tClock = clamp(map(p, 0.06, 0.60, 0, 1), 0, 1);      // pre-goal real-time crawl
+        const tClimb = easeOut(clamp(map(p, 0.58, 0.86, 0, 1), 0, 1)); // post-goal climb
+        // current minute: before goal we crawl 0→goalMin; after, goalMin→ftMin
+        let mNow;
+        if (p < 0.60) mNow = lerp(X0, goalMin, easeOut(tClock));
+        else mNow = lerp(goalMin, X1, tClimb);
+        mNow = clamp(mNow, X0, X1);
+
+        // oracle odds at the current minute (live %)
+        const oNow = oddsAt(M, mNow);
+
+        // ignite WIN gate as the goal fires & climb proceeds
+        const ignite = ss(0.58, 0.74, p);
+        const resolved = ss(0.80, 0.90, p);
+
+        // settle pulse near the top
+        const pulse = (p > 0.84 && p < 0.93) ? Math.sin(map(p, 0.84, 0.93, 0, Math.PI)) : 0;
+
+        // ── render ──
+        ctx.clearRect(0, 0, W, H);
+        const gridA = ss(0.02, 0.12, p) * outroA;
+        drawGrid(gridA);
+        drawGateGuides(A);
+
+        const head = drawPrice(mNow, A, tClimb);
+        drawGates(A, oNow, ignite, resolved);
+        drawPriceTag(priceAt(M, mNow), head.y, A);
+        drawHead(head.x, head.y, A, pulse);
+
+        // DOM: clock + score + goal pop
+        clockEl.textContent = fmtClock(mNow);
+        scoreEl.textContent = (mNow >= goalMin ? '1 – 0' : '0 – 0');
+
+        // goal pop: show briefly right after the goal minute
+        if (!RM) {
+          if (p >= 0.585 && p <= 0.74) {
+            if (!popShown) { setPopPos(); pop.classList.add('show'); popShown = true; }
+          } else {
+            if (popShown) { pop.classList.remove('show'); popShown = false; }
+          }
+        }
+
+        if (p < lastP) { popShown = false; pop.classList.remove('show'); } // loop wrap reset
+        lastP = p;
+      }
+
+      // static render for reduced-motion: final resolved state
+      function renderStatic() {
+        ctx.clearRect(0, 0, W, H);
+        drawGrid(1); drawGateGuides(1);
+        const head = drawPrice(X1, 1, 1);
+        drawGates(1, oddsAt(M, X1), 1, 1);
+        drawPriceTag(settlePrice, yOf(settlePrice), 1);
+        drawHead(head.x, head.y, 1, 0);
+        clockEl.textContent = "FT";
+        scoreEl.textContent = '1 – 0';
+        card.classList.add('in');
+      }
+
+      if (RM) { whenFontsReady().then(renderStatic); return; }
+
+      function tick(now) {
+        if (running) frame(now % LOOP);
+        raf = requestAnimationFrame(tick);
+      }
+      whenFontsReady().then(() => { raf = requestAnimationFrame(tick); });
+      document.addEventListener('visibilitychange', () => {
+        running = !document.hidden;
+        if (running && !raf) raf = requestAnimationFrame(tick);
+      });
+      addEventListener('resize', () => { if (popShown) setPopPos(); });
+    })();
+
+    /* ── 3 · proof strip count-ups (trigger on scroll-in) ─────────── */
+    (function proofStats() {
+      const sec = document.getElementById('proof'); if (!sec) return;
+      const nodes = sec.querySelectorAll('[data-count]');
+      const run = () => nodes.forEach(n => {
+        const to = parseFloat(n.dataset.count);
+        if (n.dataset.zero) {
+          // 0% punchline: roll up then resolve to 0
+          if (RM || !Tail.countTo) { n.textContent = '0'; return; }
+          let v = 0; const id = setInterval(() => {
+            v++; n.textContent = String(Math.min(9, v));
+            if (v >= 9) { clearInterval(id); setTimeout(() => { n.textContent = '0'; }, 260); }
+          }, 70);
+          return;
+        }
+        if (RM || !Tail.countTo) { n.textContent = String(to); return; }
+        Tail.countTo(n, to, { dur: 1500, dp: 0 });
+      });
+      const io = new IntersectionObserver((es) => es.forEach(e => {
+        if (e.isIntersecting) { run(); io.unobserve(e.target); }
+      }), { threshold: 0.4 });
+      io.observe(sec);
+    })();
+
+    /* ── 4 · bento card mini-canvases (candles + sparkline) ───────── */
+    (function bentoViz() {
+      const cards = document.querySelectorAll('.bento .viz canvas');
+      cards.forEach(cv => {
+        const kind = cv.dataset.viz;
+        const ctx = cv.getContext('2d');
+        const DPR = Math.min(devicePixelRatio || 1, 2);
+        let w = 0, h = 0, started = false, t0 = 0, raf;
+        function size() {
+          w = cv.clientWidth; h = cv.clientHeight;
+          cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        }
+        // deterministic series
+        let seed = kind === 'candles' ? 0x51 : 0x9e;
+        const rng = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+
+        // candles series (up-trending, ends green)
+        const NC = 16; const candles = [];
+        { let pr = 0.42; for (let i = 0; i < NC; i++) {
+            const o = pr; let c = clamp(o + (rng() - 0.42) * 0.16 + 0.012, 0.12, 0.92);
+            if (i >= NC - 3) c = clamp(lerp(c, 0.86, 0.5), 0.12, 0.95);
+            const hi = Math.max(o, c) + rng() * 0.07, lo = Math.min(o, c) - rng() * 0.07;
+            candles.push({ o, c, hi: Math.min(hi, 0.98), lo: Math.max(lo, 0.04), up: c >= o }); pr = c;
+          } }
+        // sparkline series
+        const NS = 54; const spark = [];
+        { let y = 0.5; for (let i = 0; i < NS; i++) {
+            y += (rng() - 0.5) * 0.08 + 0.006; y = clamp(y, 0.14, 0.9); spark.push(y);
+          } for (let i = NS - 8; i < NS; i++) spark[i] = clamp(spark[i] + (i - (NS - 8)) * 0.02, 0.14, 0.95); }
+
+        function drawCandles(prog) {
+          ctx.clearRect(0, 0, w, h);
+          const slot = w / NC, bw = Math.min(9, slot * 0.56);
+          const yOf = v => h - 4 - v * (h - 10);
+          const shown = prog * NC;
+          for (let i = 0; i < NC; i++) {
+            const g = clamp(shown - i, 0, 1); if (g <= 0) continue;
+            const x = slot * (i + 0.5);
+            const c = candles[i], col = c.up ? LIME : CRIMSON;
+            const yO = yOf(c.o), yC = yOf(c.c), yHi = yOf(c.hi), yLo = yOf(c.lo);
+            const top = Math.min(yO, yC), bot = Math.max(yO, yC), base = bot;
+            ctx.globalAlpha = 0.55 + 0.45 * g;
+            ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(x, lerp(base, yHi, g)); ctx.lineTo(x, lerp(base, yLo, g)); ctx.stroke();
+            ctx.globalAlpha = 1;
+            const bh = Math.max(2, (bot - top)) * g;
+            ctx.fillStyle = col;
+            if (c.up && i >= NC - 3) { ctx.shadowColor = LIME; ctx.shadowBlur = 8 * g; }
+            ctx.fillRect(x - bw / 2, base - bh, bw, bh);
+            ctx.shadowBlur = 0;
+          }
+        }
+        function drawSpark(prog) {
+          ctx.clearRect(0, 0, w, h);
+          const xAt = i => (i / (NS - 1)) * w;
+          const yAt = v => (h - 4) - v * (h - 10);
+          const shown = clamp(prog, 0, 1) * (NS - 1);
+          const iF = Math.floor(shown), fr = shown - iF;
+          const poly = [];
+          for (let i = 0; i <= iF && i < NS; i++) poly.push([xAt(i), yAt(spark[i])]);
+          if (iF < NS - 1 && fr > 0) poly.push([lerp(xAt(iF), xAt(iF + 1), fr), lerp(yAt(spark[iF]), yAt(spark[iF + 1]), fr)]);
+          if (poly.length < 2) return;
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, 'rgba(178,237,104,.24)'); g.addColorStop(1, 'rgba(178,237,104,0)');
+          ctx.beginPath(); ctx.moveTo(poly[0][0], h);
+          poly.forEach(([x, y]) => ctx.lineTo(x, y));
+          ctx.lineTo(poly[poly.length - 1][0], h); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+          ctx.beginPath(); poly.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+          ctx.strokeStyle = LIME; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+          ctx.shadowColor = 'rgba(178,237,104,.8)'; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0;
+          const [hx, hy] = poly[poly.length - 1];
+          ctx.beginPath(); ctx.arc(hx, hy, 3.4, 0, 7); ctx.fillStyle = '#fff';
+          ctx.shadowColor = LIME; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
+        }
+        const render = (kind === 'candles') ? drawCandles : drawSpark;
+
+        function animate(now) {
+          if (!t0) t0 = now;
+          const prog = easeOut(clamp((now - t0) / 1400, 0, 1));
+          render(prog);
+          if (prog < 1) raf = requestAnimationFrame(animate);
+        }
+        function begin() {
+          if (started) return; started = true; size();
+          if (RM) { render(1); return; }
+          t0 = 0; raf = requestAnimationFrame(animate);
+        }
+        const io = new IntersectionObserver((es) => es.forEach(e => {
+          if (e.isIntersecting) { begin(); io.unobserve(e.target); }
+        }), { threshold: 0.35 });
+        // size once layout is ready (canvas has 0 size until then)
+        whenFontsReady().then(() => { size(); io.observe(cv); });
+        addEventListener('resize', () => { if (started) { size(); render(1); } });
+      });
+    })();
+
+    /* ── 5 · skewed ticker marquee ────────────────────────────────── */
+    (function ticker() {
+      const a = document.getElementById('mqA'), b = document.getElementById('mqB');
+      if (!a || !b) return;
+      // long = lime, short = crimson — from the copy bank ticker set + a couple more
+      const rowA = [
+        ['ARS', +2.31, 1], ['LIV', +4.15, 1], ['RMA', +1.22, 1], ['MCI', +3.07, 1],
+        ['BAR', +0.94, 1], ['MUN', +1.78, 1], ['NEW', +2.66, 1], ['AVL', +0.51, 1],
+      ];
+      const rowB = [
+        ['PSG', -1.87, 0], ['CHE', -0.94, 0], ['BAY', -2.41, 0], ['TOT', -1.15, 0],
+        ['JUV', -0.62, 0], ['INT', -2.08, 0], ['ATM', -1.33, 0], ['DOR', -0.77, 0],
+      ];
+      const item = ([sym, pc, up]) => {
+        const cls = up ? 'up' : 'dn';
+        const ar = up ? '▲' : '▼';
+        const sign = up ? '+' : '';
+        return `<span class="ti ${cls}"><span class="sym">${sym}</span><span class="pc"><span class="ar">${ar}</span>${sign}${pc.toFixed(2)}%</span><span class="dotsep">·</span></span>`;
+      };
+      // duplicate the set so the -50% translate loop is seamless
+      a.innerHTML = (rowA.map(item).join('')).repeat(2);
+      b.innerHTML = (rowB.map(item).join('')).repeat(2);
+    })();
+
+    /* ── 6 · closing CTA band — ambient sparkline drift ───────────── */
+    (function bandSpark() {
+      const cv = document.getElementById('bandSpark'); if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const DPR = Math.min(devicePixelRatio || 1, 2);
+      let w = 0, h = 0, raf, running = true;
+      function size() {
+        const r = cv.getBoundingClientRect();
+        w = r.width; h = r.height;
+        cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      // two soft drifting lime lines, low opacity, behind the text
+      function lineAt(phase, amp, yb, alpha) {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 8) {
+          const y = yb + Math.sin(x * 0.012 + phase) * amp + Math.sin(x * 0.03 + phase * 1.6) * amp * 0.4;
+          x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.strokeStyle = `rgba(178,237,104,${alpha})`;
+        ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      function draw(now) {
+        ctx.clearRect(0, 0, w, h);
+        const t = now * 0.0006;
+        lineAt(t, h * 0.10, h * 0.62, 0.10);
+        lineAt(t * 1.3 + 2, h * 0.07, h * 0.72, 0.06);
+        if (running) raf = requestAnimationFrame(draw);
+      }
+      if (RM) { return; }
+      const io = new IntersectionObserver((es) => es.forEach(e => {
+        running = e.isIntersecting;
+        if (running && !raf) raf = requestAnimationFrame(draw);
+        if (!running && raf) { cancelAnimationFrame(raf); raf = 0; }
+      }), { threshold: 0.05 });
+      whenFontsReady().then(() => { size(); io.observe(cv); });
+      addEventListener('resize', size);
+    })();
+
+  })();
+  </script>
+</body>
+</html>
